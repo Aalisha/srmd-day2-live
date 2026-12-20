@@ -1,0 +1,5 @@
+node_modules
+state.json
+.wrangler
+.dev.vars
+.DS_Store

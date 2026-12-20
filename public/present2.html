@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 2: The Seva Detective (presenter)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@700&family=Special+Elite&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Session 2 deck: the PDF slides as images, plus live phone polls built to match them:
+   a check-in after each lab (Labs 0 to 3) and the Session 3 day poll near the end.
+   COLOUR+TYPE: cream paper, dark ink, rust; Domine bold + Special Elite + Nunito, as in the PDF.
+   LAYOUT: fixed 1920x1080 stage scaled to the window. */
+:root{color-scheme:light;--bg:#f5e7cd;--ink:#2a2119;--mut:#6b5d4f;--rust:#b5561f;--teal:#2f6f68;--pin:#a83232;--card:#fdfcf7;--line:#e4d6bb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1c1712;overflow:hidden}
+body{font-family:Nunito,"Segoe UI",sans-serif;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#wrap{position:fixed;inset:0}
+#stage{width:1920px;height:1080px;background:var(--bg);position:absolute;left:50%;top:50%;overflow:hidden;transform-origin:center;transform:translate(-50%,-50%)}
+.sl{position:absolute;inset:0}
+.sl img{width:100%;height:100%;display:block}
+/* poll slide */
+.poll{padding:120px 128px 0;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.ey{font-family:"Special Elite",monospace;font-size:34px;color:var(--rust);margin:0 0 26px}
+.poll h2{font-family:Domine,Georgia,serif;font-weight:700;font-size:70px;line-height:1.12;margin:0;max-width:1180px;text-wrap:balance}
+.qr{position:absolute;top:84px;right:128px;width:380px;background:var(--card);border-radius:14px;padding:30px 30px 24px;text-align:center;transform:rotate(1.2deg);box-shadow:0 10px 28px rgba(60,40,20,.16)}
+.qr::before{content:"";position:absolute;top:-12px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--pin);box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.qr .code{width:300px;height:300px;margin:0 auto}.qr .code svg{width:100%;height:100%;display:block}
+.qr p{font-family:"Special Elite",monospace;font-size:30px;color:var(--rust);margin:16px 0 4px}
+.qr small{display:block;font-size:24px;font-weight:700;color:var(--ink);word-break:break-all}
+.opts{position:absolute;left:128px;right:128px;top:560px;display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.opt{position:relative;background:var(--card);border-radius:12px;padding:34px 40px 36px;border-top:12px solid var(--rust);box-shadow:0 8px 22px rgba(60,40,20,.12);cursor:pointer;user-select:none;transition:box-shadow .3s,transform .3s}
+.opt:nth-child(1){transform:rotate(-.6deg)}.opt:nth-child(2){transform:rotate(.6deg)}
+.opt::before{content:"";position:absolute;top:-24px;left:50%;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--pin);box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.opt:hover{box-shadow:0 0 0 4px rgba(181,86,31,.25),0 8px 22px rgba(60,40,20,.12)}
+.opt .k{font-family:"Special Elite",monospace;font-size:30px;color:var(--rust)}
+.opt .row{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-top:10px}
+.opt b{font-family:Domine,Georgia,serif;font-size:56px}
+.opt .num{font-family:Domine,Georgia,serif;font-weight:700;font-size:64px;line-height:1}
+.opt .num small{font-family:Nunito,sans-serif;font-size:30px;color:var(--mut);margin-left:12px}
+.opt .num input{width:130px;font:700 54px Domine,Georgia,serif;text-align:right;border:3px solid var(--teal);border-radius:10px;padding:0 8px}
+.opt .tm{font-size:32px;color:var(--mut);margin-top:6px}
+.track{height:34px;background:#efe4cf;border-radius:10px;overflow:hidden;margin-top:26px}
+.fill{height:100%;width:0;background:var(--rust);border-radius:10px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.opt:nth-child(2) .fill{background:var(--teal)}
+.opt:nth-child(3){transform:rotate(-.4deg)}.opt:nth-child(3) .fill{background:var(--pin)}
+.opt.lead{box-shadow:0 0 0 5px var(--teal),0 8px 22px rgba(60,40,20,.12)}
+.foot{position:absolute;left:128px;right:128px;bottom:76px;display:flex;gap:46px;align-items:baseline;font-size:32px;color:var(--mut)}
+.foot b{font-family:Domine,Georgia,serif;font-size:44px;color:var(--ink);margin-right:10px}
+.foot .tip{margin-left:auto;font-size:26px}
+#warn{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#a83232;color:#fff;font:600 15px Nunito,sans-serif;padding:10px 18px;border-radius:24px;z-index:8;display:none}
+/* chrome */
+#nav{position:fixed;right:18px;bottom:16px;display:flex;gap:8px;align-items:center;z-index:5;transition:opacity .4s}
+#nav button,#nav span{font:600 15px Nunito,sans-serif;color:#fff;background:rgba(42,33,25,.78);border:0;border-radius:20px;padding:9px 14px;cursor:pointer}
+#nav span{cursor:default;background:rgba(42,33,25,.5)}
+body.idle #nav{opacity:0}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:#fffdf7;border-top:4px solid var(--rust);padding:18px 26px 22px;font-size:17px;line-height:1.55;z-index:6;display:none;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+#notes.on{display:block}
+#notes h4{margin:0 0 6px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal)}
+#help{position:fixed;inset:0;background:rgba(20,16,12,.72);display:none;place-items:center;z-index:9}
+#help.on{display:grid}
+#help .box{background:#fff;border-radius:16px;padding:30px 36px;width:min(560px,92vw);font-size:16px;line-height:1.6}
+#help h3{font-family:Domine,Georgia,serif;font-size:26px;margin:0 0 12px}
+#help kbd{display:inline-block;min-width:28px;text-align:center;background:var(--bg);border:1px solid #ddd0b8;border-radius:6px;padding:0 7px;font:600 14px/1.6 Nunito,sans-serif;margin-right:8px}
+#help .row{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+#help button{font:600 15px Nunito,sans-serif;padding:10px 18px;border-radius:24px;border:2px solid var(--ink);background:#fff;cursor:pointer;min-height:44px}
+#help button.dng{border-color:var(--pin);color:var(--pin)}
+</style>
+<script src="/qrcode.js"></script>
+</head>
+<body>
+<div id="wrap"><div id="stage"></div></div>
+<div id="nav"><button id="bPrev" aria-label="Previous slide">‹</button><span id="pg">1 / 1</span><button id="bNext" aria-label="Next slide">›</button><button id="bNotes">Notes</button><button id="bFs">Full screen</button><button id="bHelp">?</button></div>
+<div id="notes"></div>
+<div id="warn"></div>
+<div id="help" role="dialog" aria-label="Presenter shortcuts"><div class="box">
+<h3>Presenter controls</h3>
+<div><kbd>→</kbd><kbd>Space</kbd>next slide &nbsp; <kbd>←</kbd>previous</div>
+<div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>add a vote to that option &nbsp; <kbd>⇧</kbd>+number removes one</div>
+<div>On the poll, click an option to add one, right-click to remove one, click the number to type a count.</div>
+<div><kbd>R</kbd>highlight the leading option &nbsp; <kbd>N</kbd>speaker notes &nbsp; <kbd>F</kbd>full screen</div>
+<div style="margin-top:10px;color:#6b5d4f">Votes are kept on the poll server. Reset before the session so practice votes don't show. Reset here only clears Session 2 votes.</div>
+<div class="row"><button id="hClose">Close</button><button id="hReset" class="dng">Reset Session 2 votes</button></div>
+</div></div>
+
+<script>
+{
+const IMG=n=>'/slides/s2/p-'+String(n).padStart(2,'0')+'.jpg';
+const ALT=['The Seva Detective. Prompt & Context Engineering.','Where we left off','AI is a brilliant new sevak','Which case is yours?','Tonight’s cases','Four sealed promises','Lab 0 · Platform Warm-Up','Five parts of every case file','Three moves that change the result','One welcome message, start to finish','The detective only sees what’s on the desk','Where context lives in Claude','Labs 1 and 2 · Context in action','Keep what works, so you never start from scratch','Lab 3 · QC Checker Skill','The desk has a size','Five habits that keep the detective sharp','Bonus Lab 4 · Event Hall Planner','Case closed.',null,'Thank you'];
+const S=ALT.map((a,i)=>a?{t:'img',src:IMG(i+1),alt:a}:null);
+S[19]={t:'poll',id:'s2-session3-day',ey:'Quick poll · Vote on your phone',
+ h:'Based on your feedback: when should we hold Session 3, Research, Content & Presentation?',
+ o:[['Saturday','6 PM PST / 9 PM EST'],['Tuesday','6 PM PST / 9 PM EST']],
+ n:"• “One quick question before we close. Take out your phone and scan the code, or open the link we’re pasting in the Zoom chat.”\n• [Paste the audience link in Zoom chat now.]\n• No login, no app. Pick Saturday or Tuesday. You can change your vote while this slide is up.\n• [Votes close when you leave this slide. For anyone without a phone: ask them to type 1 or 2 in chat, then click that option to add a vote.]\n• [Press R to highlight the winner.]"};
+
+/* Lab check-ins: a quick "did it work?" poll right after each lab slide (the bonus lab is optional, so it has none). */
+const CHECK=[['Done','It worked, start to finish'],['Partly','Got part of the way'],['Stuck','Couldn’t get it working']];
+const checkin=(id,lab,first)=>({t:'poll',id,ey:'Lab check-in · Vote on your phone',h:`Were you able to complete ${lab}?`,o:CHECK,
+ n:(first?"• “Quick check before we move on. Scan the code, or open the link in the Zoom chat. No login.”\n• [Paste the audience link in Zoom chat now.]\n":"• “Same quick check: scan the code or use the link in chat.”\n")+
+ "• Done, Partly or Stuck. You can change your answer while this slide is up.\n• [No phone? Ask them to type 1, 2 or 3 in chat, then click that option to add it.]\n• [If several are Stuck: ask one person to share what happened, fix it together, or point them to the walkthrough page to finish later.]"});
+S.splice(15,0,checkin('s2-lab3-done','Lab 3, QC Checker Skill'));
+S.splice(13,0,checkin('s2-lab1-done','Lab 1, SRLC Event Report'),checkin('s2-lab2-done','Lab 2, AskBot Helper'));
+S.splice(7,0,checkin('s2-lab0-done','Lab 0, Platform Warm-Up',true));
+
+/* ---------- state ---------- */
+const KEY='aif-s2-v1';let st={r:{},i:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=Math.min(Math.max(0,st.i|0),S.length-1);
+const stage=document.getElementById('stage');
+
+/* ---------- builders ---------- */
+const R={
+ img:s=>`<div class="sl"><img src="${s.src}" alt="${esc(s.alt)}"></div>`,
+ poll:s=>`<div class="sl poll"><p class="ey">${esc(s.ey)}</p><h2>${esc(s.h)}</h2>
+  <div class="qr"><div class="code"></div><p>Scan to vote</p><small>${esc(JOINTXT)}</small></div>
+  <div class="opts" style="grid-template-columns:repeat(${s.o.length},1fr)">${s.o.map((o,i)=>`<div class="opt" data-i="${i}"><div class="k">Option ${i+1}</div><div class="row"><b>${esc(o[0])}</b><span class="num"></span></div><div class="tm">${esc(o[1])}</div><div class="track"><div class="fill"></div></div></div>`).join('')}</div>
+  <div class="foot"><span><b class="tot">0</b>votes</span><span><b class="phones">0</b>phones connected</span><span class="tip">Typed ${s.o.length>2?s.o.map((o,i)=>i+1).slice(0,-1).join(', ')+' or '+s.o.length:'1 or 2'} in Zoom chat? Click the option to add it.</span></div></div>`
+};
+
+/* ---------- poll logic ---------- */
+const PKEY=new URLSearchParams(location.search).get('key')||'';
+let live={counts:{},active:null,aud:0},okKey=false;
+const JOIN=location.origin+'/';const JOINTXT=location.host;
+const api=(p,b)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({key:PKEY},b||{}))}).then(r=>r.ok).catch(()=>false);
+function warn(t){const w=document.getElementById('warn');w.textContent=t||'';w.style.display=t?'block':'none'}
+api('/api/check').then(ok=>{okKey=ok;if(!ok)warn('Presenter key missing or wrong. Open /present2?key=YOUR_KEY to run the poll.');else{connect();sync()}});
+function connect(){const es=new EventSource('/events?key='+encodeURIComponent(PKEY));
+ es.onmessage=e=>{try{live=JSON.parse(e.data)}catch(x){return}paint()};
+ es.onerror=()=>warn('Lost connection to the poll server. Reconnecting…');es.onopen=()=>warn('');}
+function sync(){if(!okKey)return;const s=S[cur];
+ api('/api/activate',{poll:s.o?{id:s.id,q:s.h,opts:s.o.map(o=>o[0]),subs:s.o.map(o=>o[1]||''),multi:false}:null})}
+function counts(id,n){const a=live.counts&&live.counts[id];return Array.isArray(a)&&a.length===n?a.slice():Array(n).fill(0)}
+function paint(){
+ const ph=stage.querySelector('.phones');if(ph)ph.textContent=live.aud||0;
+ const s=S[cur];if(!s.o)return;
+ const a=counts(s.id,s.o.length),tot=a.reduce((x,y)=>x+y,0),mx=Math.max(...a);
+ const lead=st.r[s.id]&&tot>0;
+ stage.querySelectorAll('.opt').forEach((el,i)=>{
+  el.querySelector('.fill').style.width=(tot?a[i]/tot*100:0)+'%';
+  const nm=el.querySelector('.num');if(!nm.querySelector('input'))nm.innerHTML=`${a[i]}${tot?`<small>${Math.round(a[i]/tot*100)}%</small>`:''}`;
+  el.classList.toggle('lead',!!(lead&&a[i]===mx));
+ });
+ stage.querySelector('.tot').textContent=tot;
+}
+function bump(i,d){const s=S[cur];if(!s.o||i>=s.o.length)return;const a=counts(s.id,s.o.length);a[i]=Math.max(0,a[i]+d);live.counts[s.id]=a;paint();api('/api/adjust',{id:s.id,n:s.o.length,i,d})}
+function reveal(){const s=S[cur];if(!s.o)return;st.r[s.id]=!st.r[s.id];save();paint()}
+function editNum(el,i){
+ const s=S[cur],a=counts(s.id,s.o.length);el.innerHTML=`<input type="number" min="0" inputmode="numeric" value="${a[i]}" aria-label="Count">`;
+ const inp=el.querySelector('input');inp.focus();inp.select();
+ const done=ok=>{if(ok){const v=parseInt(inp.value,10);if(!isNaN(v)){a[i]=Math.max(0,v);live.counts[s.id]=a;api('/api/adjust',{id:s.id,n:s.o.length,i,set:a[i]})}}el.innerHTML='';paint()};
+ inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')done(1);if(e.key==='Escape')done(0)});
+ inp.addEventListener('blur',()=>done(1),{once:true});
+}
+
+/* ---------- render ---------- */
+function qr(el){if(!el)return;try{const q=qrcode(0,'M');q.addData(JOIN);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:0,scalable:true}).replace(/fill="black"/g,'fill="#2a2119"')}catch(e){el.textContent=JOINTXT}}
+function show(i){
+ cur=Math.min(Math.max(0,i),S.length-1);st.i=cur;save();
+ const s=S[cur];stage.innerHTML=R[s.t](s);
+ if(s.o){qr(stage.querySelector('.qr .code'));paint()}
+ sync();
+ document.getElementById('pg').textContent=(cur+1)+' / '+S.length;
+ document.getElementById('notes').innerHTML=`<h4>Speaker notes · slide ${cur+1}</h4>`+(s.n?esc(s.n).replace(/\n/g,'<br>'):'<span style="color:#9a8c7c">No notes for this slide.</span>');
+ if(location.hash!=='#slide-'+(cur+1))history.replaceState(null,'','#slide-'+(cur+1));
+}
+stage.addEventListener('click',e=>{
+ const opt=e.target.closest('.opt');if(!opt)return;
+ const i=+opt.dataset.i,nm=e.target.closest('.num');
+ if(nm){if(!nm.querySelector('input'))editNum(nm,i);return}
+ bump(i,1);
+});
+stage.addEventListener('contextmenu',e=>{const opt=e.target.closest('.opt');if(opt){e.preventDefault();bump(+opt.dataset.i,-1)}});
+
+/* ---------- keys & chrome ---------- */
+const help=document.getElementById('help'),notes=document.getElementById('notes');
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea')){if(e.key==='Escape')e.target.blur();return}
+ if(help.classList.contains('on')){if(e.key==='Escape'||e.key==='?')help.classList.remove('on');return}
+ const k=e.key;
+ if(k==='ArrowRight'||k===' '||k==='PageDown'){e.preventDefault();show(cur+1)}
+ else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();show(cur-1)}
+ else if(k==='Home')show(0);else if(k==='End')show(S.length-1);
+ else if(/^Digit[1-9]$/.test(e.code)){bump(+e.code.slice(5)-1,e.shiftKey?-1:1)}
+ else if(k==='r'||k==='R')reveal();
+ else if(k==='n'||k==='N')notes.classList.toggle('on');
+ else if(k==='f'||k==='F')fs();
+ else if(k==='?')help.classList.add('on');
+});
+function fs(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+document.getElementById('bPrev').onclick=()=>show(cur-1);
+document.getElementById('bNext').onclick=()=>show(cur+1);
+document.getElementById('bNotes').onclick=()=>notes.classList.toggle('on');
+document.getElementById('bFs').onclick=fs;
+document.getElementById('bHelp').onclick=()=>help.classList.add('on');
+document.getElementById('hClose').onclick=()=>help.classList.remove('on');
+const hr=document.getElementById('hReset');let armed=false;
+hr.onclick=()=>{if(!armed){armed=true;hr.textContent='Click again to clear Session 2 votes';setTimeout(()=>{armed=false;hr.textContent='Reset Session 2 votes'},3000);return}st.r={};save();armed=false;hr.textContent='Votes cleared';api('/api/reset',{prefix:'s2-'}).then(()=>sync());show(cur)};
+let idleT;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500)};
+document.addEventListener('mousemove',wake);wake();
+const fit=()=>{const sc=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${sc})`};
+new ResizeObserver(fit).observe(document.body);fit();
+const fromHash=()=>{const m=/^#slide-(\d+)$/.exec(location.hash);return m?+m[1]-1:null};
+addEventListener('hashchange',()=>{const h=fromHash();if(h!==null&&h!==cur)show(h)});
+const h0=fromHash();show(h0!==null?h0:cur);
+/* preload the slide images so paging never flashes */
+S.forEach(s=>{if(s.src){const im=new Image();im.src=s.src}});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: srmd-day2-live
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    envVars:
+      - key: PRESENTER_KEY
+        sync: false

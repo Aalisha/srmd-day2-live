@@ -1,0 +1,9 @@
+{
+  "name": "srmd-day2-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Session 2 (The Seva Detective) live deck with phone polls",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Vote · Foundations of AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a2e44;--mut:#6c7187;--or:#c25a14;--sg:#5b8a72;--sgl:#e0ebe3;--cr:#f8f3ec;--pc:#fae7c9;--gd:#e2b25c}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 "Source Sans 3",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--sg)}
+.live{display:flex;align-items:center;gap:7px;letter-spacing:.08em;color:var(--mut);font-weight:600}
+.live i{width:9px;height:9px;border-radius:50%;background:#c7c3ba}
+.live.on i{background:var(--sg);box-shadow:0 0 0 4px var(--sgl)}
+h1{font-family:Georgia,serif;font-size:30px;line-height:1.15;margin:26px 0 8px;text-wrap:balance}
+.hint{color:var(--mut);margin:0 0 22px}
+.opts{display:flex;flex-direction:column;gap:12px}
+button.o{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:68px;padding:14px 18px;border-radius:16px;border:2px solid transparent;background:var(--cr);color:var(--ink);font:600 20px/1.2 "Source Sans 3",sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+button.o:active{transform:scale(.98)}
+button.o small{display:block;font-weight:400;font-size:15px;color:var(--mut);margin-top:2px}
+button.o .c{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #cfc9bd;display:grid;place-items:center;font-size:16px;color:#fff}
+button.o.sel{background:var(--sgl);border-color:var(--sg)}
+button.o.sel .c{background:var(--sg);border-color:var(--sg)}
+button.o:focus-visible,.go:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+.multi button.o .c{border-radius:7px}
+.go{margin-top:18px;min-height:56px;border-radius:30px;border:0;background:var(--ink);color:#fff;font:700 18px "Source Sans 3",sans-serif;cursor:pointer}
+.go:disabled{opacity:.35}
+.done{margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--pc);font-weight:600;display:none}
+.done.on{display:block}
+.wait{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;color:var(--mut)}
+.wait h2{font-family:Georgia,serif;color:var(--ink);font-size:28px;margin:0}
+.pulse{width:72px;height:72px;border-radius:50%;background:var(--sgl);position:relative}
+.pulse::after{content:"";position:absolute;inset:18px;border-radius:50%;background:var(--sg);animation:p 1.6s ease-in-out infinite}
+@keyframes p{50%{transform:scale(.6);opacity:.6}}
+.err{color:var(--or);font-weight:600;margin-top:12px;min-height:1.4em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* quiz (Session 5) */
+#quiz:not([hidden]){flex:1;display:flex;flex-direction:column}#qbody{flex:1;display:flex;flex-direction:column}
+.who{align-self:flex-start;margin-top:14px;background:var(--sgl);color:#2f5a45;font-weight:700;font-size:15px;padding:5px 14px;border-radius:20px}
+.nickf{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.nickf input{font:600 22px "Source Sans 3",sans-serif;padding:14px 16px;border-radius:14px;border:2px solid #d8d3c8;width:100%;color:var(--ink)}
+.nickf input:focus{outline:none;border-color:var(--sg)}
+.qtime{display:flex;align-items:center;gap:14px;margin-top:18px}
+.qtime b{font:700 34px Georgia,serif;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+.qtime .bar{flex:1;height:12px;border-radius:6px;background:#ece8df;overflow:hidden}
+.qtime .bar i{display:block;height:100%;width:100%;background:var(--or);border-radius:6px}
+.qh{font-family:Georgia,serif;font-size:26px;line-height:1.2;margin:16px 0 16px;text-wrap:balance}
+.qopts{display:flex;flex-direction:column;gap:12px}
+button.qa{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:76px;padding:12px 16px;border-radius:16px;border:3px solid transparent;color:#fff;font:600 19px/1.2 "Source Sans 3",sans-serif;cursor:pointer}
+button.qa:active{transform:scale(.98)}
+button.qa i{flex:none;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font:700 21px Georgia,serif;font-style:normal}
+button.qa:nth-child(1){background:#c25a14}button.qa:nth-child(2){background:#4f7d66}button.qa:nth-child(3){background:#e2b25c;color:var(--ink)}button.qa:nth-child(3) i{background:rgba(42,46,68,.14)}button.qa:nth-child(4){background:#2a2e44}
+button.qa:disabled{cursor:default;opacity:.45}
+button.qa.picked{opacity:1;border-color:var(--ink);box-shadow:0 0 0 3px #fff inset}
+button.qa.right{opacity:1;box-shadow:0 0 0 4px var(--sg)}
+.qres{margin-top:22px;padding:20px 18px;border-radius:16px;background:var(--cr);text-align:center}
+.qres.ok{background:var(--sgl)}.qres.no{background:var(--pc)}
+.qres h2{font-family:Georgia,serif;font-size:30px;margin:0 0 6px}
+.qres p{margin:4px 0 0;color:var(--ink)}
+.qres .pts{font:700 44px Georgia,serif;color:var(--sg);margin:4px 0}
+.qrank{margin-top:12px;color:var(--mut);font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><span>Foundations of AI</span><span class="live" id="live"><i></i><span id="ls">Connecting…</span></span></div>
+ <section id="wait" class="wait"><div class="pulse"></div><h2>You’re in.</h2><p>Keep this page open.<br>Questions appear here when they’re on screen.</p></section>
+ <section id="poll" hidden>
+  <h1 id="q"></h1>
+  <p class="hint" id="hint"></p>
+  <div class="opts" id="opts"></div>
+  <button class="go" id="go" hidden>Submit</button>
+  <div class="done" id="done">Vote in ✓ Look up at the screen. You can change your answer while the question is open.</div>
+  <div class="err" id="err" role="status"></div>
+ </section>
+ <section id="quiz" hidden><div class="who" id="who" hidden></div><div id="qbody"></div></section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+let me='';try{me=localStorage.getItem('aif-voter')||''}catch(e){}
+if(!me){me=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());try{localStorage.setItem('aif-voter',me)}catch(e){}}
+let mine={};try{mine=JSON.parse(sessionStorage.getItem('aif-mine')||'{}')||{}}catch(e){}
+const keep=()=>{try{sessionStorage.setItem('aif-mine',JSON.stringify(mine))}catch(e){}};
+let active=null,sel=[];
+
+function render(){
+ $('wait').hidden=!!active;$('poll').hidden=!active;$('quiz').hidden=true;
+ if(!active)return;
+ $('q').textContent=active.q;
+ $('hint').textContent=active.multi?'Pick all that apply, then submit.':'Tap one. You can change it.';
+ $('opts').className='opts'+(active.multi?' multi':'');
+ sel=Array.isArray(mine[active.id])?mine[active.id].slice():[];
+ $('opts').innerHTML='';
+ active.opts.forEach((o,i)=>{
+  const b=document.createElement('button');b.className='o';b.type='button';
+  const c=document.createElement('span');c.className='c';c.textContent='✓';
+  const t=document.createElement('span');t.textContent=o;
+  if(active.subs&&active.subs[i]){const s=document.createElement('small');s.textContent=active.subs[i];t.appendChild(s)}
+  b.append(c,t);b.onclick=()=>pick(i);$('opts').appendChild(b);
+ });
+ $('go').hidden=!active.multi;
+ paintSel();
+}
+function paintSel(){
+ [...$('opts').children].forEach((b,i)=>{b.classList.toggle('sel',sel.includes(i));b.setAttribute('aria-pressed',sel.includes(i))});
+ const voted=Array.isArray(mine[active.id])&&mine[active.id].length>0;
+ $('done').classList.toggle('on',voted&&(!active.multi||same(sel,mine[active.id])));
+ $('go').disabled=active.multi&&same(sel,mine[active.id]||[]);
+}
+const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+function pick(i){
+ if(active.multi){sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];paintSel()}
+ else{sel=[i];paintSel();submit()}
+}
+async function submit(){
+ const id=active.id,ch=sel.slice();$('err').textContent='';
+ try{
+  const r=await fetch('/api/vote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({voter:me,id,choices:ch})});
+  if(!r.ok){const d=await r.json().catch(()=>({}));$('err').textContent=d.error||'Couldn’t send your vote. Try again.';return}
+  mine[id]=ch;keep();if(active&&active.id===id)paintSel();
+ }catch(e){$('err').textContent='No connection. Try again in a moment.'}
+}
+$('go').onclick=submit;
+
+/* ---- quiz (Session 5): nickname, timed answers, results ---- */
+let nick='';try{nick=localStorage.getItem('aif-nick')||''}catch(e){}
+let joined=false,info=null,nickErr='',qerr='',off=0,closedPainted=false;
+const qans={};
+const sig=a=>a?a.id+'|'+(a.kind||'')+'|'+(a.start||0)+'|'+(a.revealed?1:0):'';
+const nowS=()=>Date.now()+off;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return{ok:r.ok,d:await r.json().catch(()=>({}))}}
+async function qJoin(name){
+ try{const r=await post('/api/quiz/join',{voter:me,name});
+  if(r.ok){nick=r.d.name;joined=true;nickErr='';try{localStorage.setItem('aif-nick',nick)}catch(e){}return true}
+  nickErr=r.d.error||'Couldn’t join. Try again.';
+ }catch(e){nickErr='No connection. Try again in a moment.'}
+ return false;
+}
+async function fetchInfo(){
+ const a=active;if(!a)return;
+ try{const r=await fetch('/api/quiz/me?voter='+encodeURIComponent(me)+'&id='+encodeURIComponent(a.id),{cache:'no-store'});const d=await r.json();
+  d._id=a.id;d._rev=!!a.revealed;
+  if(d.joined===false)joined=false;else joined=true;
+  if(d.answer!=null)qans[a.id]=d.answer;
+  info=d;
+ }catch(e){}
+}
+async function qRender(){
+ $('wait').hidden=true;$('poll').hidden=true;$('quiz').hidden=false;closedPainted=false;qerr='';
+ const s=sig(active);
+ if(nick&&!joined){if(!await qJoin(nick)){nick='';try{localStorage.removeItem('aif-nick')}catch(e){}}}
+ if(sig(active)!==s)return; // a newer slide arrived while we were joining
+ if(joined&&(active.kind==='lobby'||!info||info._id!==active.id||info._rev!==!!active.revealed)){if(active.kind!=='lobby')qPaint(true);await fetchInfo();if(sig(active)!==s)return;if(!joined&&nick){await qJoin(nick);await fetchInfo()}}
+ qPaint();
+}
+function qPaint(loading){
+ const a=active;if(!a||!a.kind)return;
+ const body=$('qbody');body.textContent='';
+ $('who').hidden=!joined;$('who').textContent=joined?'Playing as '+nick:'';
+ if(!joined){
+  body.appendChild(el('h1',null,'Pick a fun nickname'));
+  body.appendChild(el('p','hint','Use a fun nickname, not your real name. Everyone will see it on the big screen.'));
+  const f=el('form','nickf'),i=el('input');i.maxLength=16;i.placeholder='Your nickname';i.autocomplete='off';i.autocapitalize='words';i.setAttribute('aria-label','Nickname');i.value=nick;
+  const b=el('button','go','Join the quiz');b.type='submit';f.append(i,b);
+  const er=el('div','err',nickErr);er.setAttribute('role','status');
+  f.onsubmit=async ev=>{ev.preventDefault();b.disabled=true;if(await qJoin(i.value)){nickErr='';qRender()}else{er.textContent=nickErr;b.disabled=false}};
+  body.append(f,er);return;
+ }
+ const wait=(h,p)=>{const w=el('div','wait');w.append(el('div','pulse'),el('h2',null,h),el('p',null,p));body.appendChild(w)};
+ if(loading){wait('One moment…','');return}
+ if(a.kind==='lobby'){wait('You’re in, '+nick+'!','Look up at the screen. The quiz starts soon.');return}
+ if(a.kind==='board'){
+  const w=el('div','wait');w.append(el('h2',null,'Leaderboard'),el('p',null,'Look up at the screen.'));
+  if(info&&info.joined)w.appendChild(el('div','qrank',ordinal(info.rank)+' of '+info.n+' · '+info.score.toLocaleString()+' points'));
+  body.appendChild(w);return;
+ }
+ const mineA=qans[a.id],letters='ABCD';
+ if(!a.start){wait('Get ready','The question shows up here when the countdown starts.');return}
+ const open=!a.revealed&&nowS()<a.ends+200;
+ if(open){
+  const t=el('div','qtime');t.append((()=>{const n=el('b',null,'');n.setAttribute('aria-hidden','true');return n})(),(()=>{const b=el('div','bar');b.appendChild(el('i'));return b})());body.appendChild(t);qTick();
+ }
+ body.appendChild(el('h1','qh',a.q));
+ const box=el('div','qopts');
+ a.opts.forEach((o,i)=>{
+  const b=el('button','qa');b.type='button';b.append(el('i',null,letters[i]),el('span',null,o));
+  b.disabled=!open||mineA!=null;
+  if(mineA===i)b.classList.add('picked');
+  if(a.revealed&&a.correct===i)b.classList.add('right');
+  if(open&&mineA==null)b.onclick=()=>qAnswer(i);
+  box.appendChild(b);
+ });
+ body.appendChild(box);
+ if(qerr)body.appendChild(el('div','err',qerr));
+ if(a.revealed){
+  const ok=mineA===a.correct,r=el('div','qres '+(mineA==null?'no':ok?'ok':'no'));r.setAttribute('role','status');
+  if(mineA==null){r.append(el('h2',null,'Too slow this time'),el('p',null,'The answer was '+letters[a.correct]+'.'))}
+  else if(ok){r.append(el('h2',null,'Correct!'),el('div','pts','+'+((info&&info.pts)||0).toLocaleString()),el('p',null,'Faster answers score more.'))}
+  else r.append(el('h2',null,'Not this time'),el('p',null,'The answer was '+letters[a.correct]+'.'));
+  body.appendChild(r);
+  if(info&&info.joined)body.appendChild(el('div','qrank',ordinal(info.rank)+' of '+info.n+' · '+info.score.toLocaleString()+' points'));
+ }else if(!open){
+  body.appendChild(el('div','qres',mineA!=null?'Locked in. Look up at the screen.':'Time’s up. Look up at the screen.'));
+ }else if(mineA!=null){
+  const lk=el('div','qres ok');lk.setAttribute('role','status');lk.append(el('h2',null,'Locked in ✓'),el('p',null,'Look up at the screen.'));body.appendChild(lk);
+ }
+}
+const ordinal=n=>{const v=n%100;return n+(['th','st','nd','rd'][(v-20)%10]||['th','st','nd','rd'][v]||'th')};
+async function qAnswer(i){
+ const a=active,id=a.id;qans[id]=i;qerr='';qPaint();
+ try{
+  const r=await post('/api/answer',{voter:me,id,c:i});
+  if(r.ok){qans[id]=r.d.c;if(active&&active.id===id)qPaint();return}
+  delete qans[id];
+  if(r.d.error==='Pick a nickname first.'){joined=false;if(nick&&await qJoin(nick)){return qAnswer(i)}qRender();return}
+  qerr=r.d.error||'Couldn’t send your answer. Try again.';
+ }catch(e){delete qans[id];qerr='No connection. Tap your answer again.'}
+ if(active&&active.id===id)qPaint();
+}
+function qTick(){
+ const a=active;if(!a||a.kind!=='q'||!a.start||a.revealed)return;
+ const left=(a.ends-nowS())/1000,b=$('qbody').querySelector('.qtime');
+ if(b){b.querySelector('b').textContent=Math.max(0,Math.ceil(left));b.querySelector('.bar i').style.width=Math.max(0,Math.min(100,left/a.secs*100))+'%'}
+ if(left<=0&&!closedPainted){closedPainted=true;setTimeout(()=>{if(active&&active.id===a.id&&!active.revealed)qPaint()},200)}
+}
+setInterval(qTick,200);
+
+let es;
+function connect(){
+ es=new EventSource('/events');
+ es.onopen=()=>{$('live').classList.add('on');$('ls').textContent='Live'};
+ es.onerror=()=>{$('live').classList.remove('on');$('ls').textContent='Reconnecting…'};
+ es.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}
+  if(d.t)off=d.t-Date.now();
+  const prev=active;active=d.active||null;
+  if(active&&prev&&sig(active)===sig(prev))return;
+  if(active&&active.kind)qRender();else render();
+ };
+}
+connect();
+}
+</script>
+</body>
+</html>
