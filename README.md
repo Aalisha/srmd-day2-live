@@ -51,7 +51,7 @@ Open `http://localhost:3000/present2?key=choose-a-key`, then open `http://localh
 This repo includes a [`render.yaml`](render.yaml) blueprint.
 
 1. In Render: **New → Blueprint** → pick this repo → **Apply**.
-2. Set `PRESENTER_KEY` under the service's **Environment** tab.
+2. Render generates a random `PRESENTER_KEY`. Find it under the service's **Environment** tab, or set your own.
 3. Present from `https://<your-service>.onrender.com/present2?key=YOUR_KEY`.
 
 Render's free plan sleeps when idle and takes up to a minute to wake. Open the presenter link about 10 minutes before you start.
