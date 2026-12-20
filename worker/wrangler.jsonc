@@ -8,7 +8,7 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none",
-    "run_worker_first": ["/api/*", "/events"]
+    "run_worker_first": ["/api/*", "/events", "/present*", "/slides/*"]
   },
   "durable_objects": { "bindings": [{ "name": "POLL", "class_name": "PollRoom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PollRoom"] }]

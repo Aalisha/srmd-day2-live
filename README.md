@@ -70,5 +70,6 @@ npx wrangler deploy
 
 ## Notes
 
+- Without the right key, `/present2` and the slide images answer 403, so the slides and speaker notes stay private. Opening `/present2?key=YOUR_KEY` sets a cookie that lets the slide images load in that browser.
 - Anyone with the presenter key can control the deck. Share the audience URL, never the `/present2` link.
 - `public/qrcode.js` is qrcode-generator by Kazuhiko Arase (MIT licence).

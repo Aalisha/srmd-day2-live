@@ -12,6 +12,23 @@ export default {
     if (p === '/events' || p.startsWith('/api/')) {
       return env.POLL.get(env.POLL.idFromName('main')).fetch(req);
     }
+    // The deck and its slide images need the presenter key: /present2?key=... sets a cookie the images check.
+    const K = env.PRESENTER_KEY || '';
+    const eq = (k) => { if (typeof k !== 'string' || !K || k.length !== K.length) return false; let d = 0; for (let i = 0; i < k.length; i++) d |= k.charCodeAt(i) ^ K.charCodeAt(i); return d === 0; };
+    const deny = (t) => new Response(t, { status: 403, headers: { 'content-type': 'text/plain', 'cache-control': 'no-store' } });
+    if (p.startsWith('/present')) {
+      if (!eq(url.searchParams.get('key'))) return deny('Presenter key missing or wrong. Open /present2?key=YOUR_KEY');
+      const r = await env.ASSETS.fetch(req);
+      const out = new Response(r.body, r);
+      out.headers.set('set-cookie', `pk=${encodeURIComponent(K)}; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=86400`);
+      out.headers.set('cache-control', 'no-store');
+      return out;
+    }
+    if (p.startsWith('/slides/')) {
+      const m = /(?:^|;\s*)pk=([^;]+)/.exec(req.headers.get('cookie') || '');
+      let ck = ''; try { ck = m ? decodeURIComponent(m[1]) : ''; } catch (e) {}
+      if (!eq(ck)) return deny('Forbidden');
+    }
     return env.ASSETS.fetch(req);
   }
 };

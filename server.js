@@ -271,6 +271,17 @@ const server = http.createServer(async (req, res) => {
   let f = PAGES[p] || p;
   const file = path.normalize(path.join(PUB, f));
   if (!file.startsWith(PUB)) { res.writeHead(403); return res.end(); }
+  // The deck and its slide images need the presenter key. Opening /present2?key=... with the right key
+  // sets a cookie that lets the slide images load; without it they answer 403.
+  const rel = path.relative(PUB, file);
+  if (rel === 'present2.html') {
+    if (!isKey(url.searchParams.get('key'))) { res.writeHead(403, { 'content-type': 'text/plain' }); return res.end('Presenter key missing or wrong. Open /present2?key=YOUR_KEY'); }
+    res.setHeader('set-cookie', `pk=${encodeURIComponent(KEY)}; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=86400`);
+  } else if (rel.startsWith('slides' + path.sep)) {
+    const m = /(?:^|;\s*)pk=([^;]+)/.exec(req.headers.cookie || '');
+    let ck = ''; try { ck = m ? decodeURIComponent(m[1]) : ''; } catch (e) {}
+    if (!isKey(ck)) { res.writeHead(403, { 'content-type': 'text/plain' }); return res.end('Forbidden'); }
+  }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not found'); }
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
